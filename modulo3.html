@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Módulo 3 - Cronograma de Férias | Portal Vale v11</title>
-<!-- Bibliotecas para renderizar o PDF (1 página por folha) -->
+<title>Módulo 3 - Cronograma de Férias | Portal Vale v12</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 :root{--primary:#db2777;--primary-dark:#be185d;--primary-light:#fce7f3;--primary-border:#f472b6;--primary-bg:#fff1f2;--accent:#f59e0b;--danger:#ef4444;--success:#10b981;--s900:#0f172a;--s700:#334155;--s600:#475569;--s300:#cbd5e1;--s200:#e2e8f0;--s100:#f1f5f9;--s50:#f8fafc}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -35,6 +35,7 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:#fff5f7;color:var(--
 .btn-baixar{background:#0d9488}
 .btn-nova-folha{background:#7c3aed}
 .btn-pdf{background:#10b981;font-size:12px;padding:8px 18px;box-shadow:0 2px 8px rgba(16,185,129,.3)}
+.btn-excel{background:#15803d;font-size:12px;padding:8px 18px;box-shadow:0 2px 8px rgba(21,128,61,.3)}
 .btn-limpar{background:var(--s100);color:var(--s600);border:1px solid var(--s300)}
 .btn-voltar{background:var(--s600)}.btn-imprimir{background:var(--s900);margin-left:auto}
 .dica{font-size:10px;color:var(--s600);margin-top:8px}
@@ -72,8 +73,10 @@ table.tabela-ferias tbody tr:hover{background:#fff7fa}
 .celula-ferias{outline:none;font-size:8px;font-weight:700;background:#fff}
 .celula-ferias:focus{background:#fdf2f8;box-shadow:inset 0 0 0 1.5px var(--primary)}
 .celula-ferias.invalida{background:#fee2e2;color:var(--danger)}
-.celula-ferias,.col-saldo,.col-id-texto,.col-nome-texto{min-height:20px;display:block;cursor:text;-webkit-user-select:text;user-select:text}
-.col-nome-texto{min-width:90px}
+/* CORREÇÃO: células <td> NÃO podem ter display:block (quebrava o layout da tabela) */
+.celula-ferias,.col-saldo{cursor:text;-webkit-user-select:text;user-select:text}
+.col-id-texto,.col-nome-texto{min-height:20px;cursor:text;-webkit-user-select:text;user-select:text}
+.col-nome-texto{display:block;min-width:90px}
 .col-saldo{width:45px;font-weight:800;background:var(--primary-bg);outline:none;color:#831843;font-size:9px}
 .col-saldo:focus{background:#fff;box-shadow:inset 0 0 0 1.5px var(--primary)}
 .botoes-acoes{display:flex;gap:2px;opacity:.3;transition:opacity .2s}
@@ -90,7 +93,7 @@ tr:hover .botoes-acoes,tr:focus-within .botoes-acoes{opacity:1}
 
 <div class="painel-controle">
   <div class="topo-modulo-info">
-    <span class="badge-modulo">Módulo 3: Cronograma de Férias <span class="tag-v06">v11</span></span>
+    <span class="badge-modulo">Módulo 3: Cronograma de Férias <span class="tag-v06">v12</span></span>
     <a href="index.html" class="btn btn-voltar">⬅ Voltar ao Menu</a>
   </div>
   <div class="campos-painel">
@@ -114,6 +117,7 @@ tr:hover .botoes-acoes,tr:focus-within .botoes-acoes{opacity:1}
     <button type="button" class="btn btn-pink" onclick="gerarTabelaPorNomes()">Atualizar Tabela (A-Z)</button>
     <button type="button" class="btn btn-nova-folha" onclick="adicionarFolha()">📄➕ Nova Folha</button>
     <button type="button" class="btn btn-renumerar" onclick="reordenarNumFerias(true)">🔢 Renumerar</button>
+    <button type="button" class="btn btn-excel" onclick="baixarExcel()">📊 Baixar Excel (.xlsx)</button>
     <button type="button" class="btn btn-pdf" onclick="descarregarPDFCompleto()">📄 Baixar PDF (1 página por folha)</button>
     <button type="button" class="btn btn-salvar" onclick="salvarTudoFerias()">💾 Salvar</button>
     <button type="button" class="btn btn-carregar" onclick="carregarTudoFerias()">📂 Carregar</button>
@@ -121,7 +125,7 @@ tr:hover .botoes-acoes,tr:focus-within .botoes-acoes{opacity:1}
     <button type="button" class="btn btn-exportar" onclick="document.getElementById('arquivoBackupFerias').click()">⬆️ Restaurar</button>
     <button type="button" class="btn btn-limpar" onclick="limparTudoFerias()">Limpar</button>
   </div>
-  <p class="dica">💡 Use <b>"Nova Folha"</b> para criar mais folhas. Em cada folha (a partir da 2ª) escolha em <b>"Numeração"</b>: <b>Continua da anterior</b> (ex.: 22, 23...) ou <b>Recomeça em</b> o número que você quiser (ex.: 01, 50...). O PDF gera 1 página por folha.</p>
+  <p class="dica">💡 Use <b>"Nova Folha"</b> para criar mais folhas. Em cada folha (a partir da 2ª) escolha em <b>"Numeração"</b>: <b>Continua da anterior</b> (ex.: 22, 23...) ou <b>Recomeça em</b> o número que você quiser (ex.: 01, 50...). O PDF gera 1 página por folha e o Excel gera 1 aba por folha.</p>
 </div>
 
 <div class="barra-zoom">
@@ -182,7 +186,52 @@ function atualizarContadorNomes() {
   c.classList.toggle('aviso', dup > 0);
 }
 
-/* PDF: 1 PÁGINA A4 PAISAGEM POR FOLHA, em alta resolução e sem compressão JPEG */
+/* ===== EXCEL: 1 aba por folha ===== */
+function baixarExcel() {
+  const folhas = todasFolhas();
+  if (!folhas.length) { mostrarToast('Nenhuma folha para exportar.'); return; }
+  if (typeof XLSX === 'undefined') { mostrarToast('Biblioteca Excel não carregou. Verifique a internet.'); return; }
+  try {
+    const wb = XLSX.utils.book_new();
+    const ano = $('anoInputFerias').value.trim() || '2026';
+    folhas.forEach((f, idx) => {
+      const txt = sel => { const e = f.querySelector(sel); return e ? e.innerText.trim() : ''; };
+      const vazio = () => Array(27).fill('');
+      const aoa = [];
+      const l0 = vazio(); l0[0] = 'VALE'; l0[2] = 'CRONOGRAMA ANUAL DE CONTROLE DE FÉRIAS DA EQUIPE'; l0[24] = 'Ano: ' + txt('.val-ano'); aoa.push(l0);
+      const l1 = vazio(); l1[0] = 'Área / Gerência: ' + txt('.val-area'); l1[12] = 'Setor / Turno: ' + txt('.val-turno'); l1[24] = 'Folha: ' + txt('.val-folha'); aoa.push(l1);
+      const h1 = vazio(); h1[0] = 'Nº'; h1[1] = 'COLABORADOR';
+      MESES.forEach((m, i) => { h1[2 + i * 2] = m.toUpperCase(); });
+      h1[26] = 'SALDO'; aoa.push(h1);
+      const h2 = vazio(); for (let i = 0; i < 12; i++) { h2[2 + i * 2] = 'INI'; h2[3 + i * 2] = 'FIM'; } aoa.push(h2);
+      f.querySelectorAll('.corpo-tabela-ferias tr').forEach(tr => {
+        const linha = [txt === null ? '' : (tr.querySelector('.col-id-texto')?.innerText.trim() || ''), (tr.querySelector('.col-nome-texto')?.innerText.trim() || '')];
+        tr.querySelectorAll('.celula-ferias').forEach(c => linha.push(c.innerText.trim()));
+        while (linha.length < 26) linha.push('');
+        const s = tr.querySelector('.col-saldo')?.innerText.trim() || '';
+        linha.push(s === '-' ? '' : s);
+        aoa.push(linha);
+      });
+      const ws = XLSX.utils.aoa_to_sheet(aoa);
+      const merges = [
+        { s: { r: 0, c: 0 }, e: { r: 0, c: 1 } }, { s: { r: 0, c: 2 }, e: { r: 0, c: 23 } }, { s: { r: 0, c: 24 }, e: { r: 0, c: 26 } },
+        { s: { r: 1, c: 0 }, e: { r: 1, c: 11 } }, { s: { r: 1, c: 12 }, e: { r: 1, c: 23 } }, { s: { r: 1, c: 24 }, e: { r: 1, c: 26 } },
+        { s: { r: 2, c: 0 }, e: { r: 3, c: 0 } }, { s: { r: 2, c: 1 }, e: { r: 3, c: 1 } }, { s: { r: 2, c: 26 }, e: { r: 3, c: 26 } }
+      ];
+      for (let i = 0; i < 12; i++) merges.push({ s: { r: 2, c: 2 + i * 2 }, e: { r: 2, c: 3 + i * 2 } });
+      ws['!merges'] = merges;
+      ws['!cols'] = [{ wch: 5 }, { wch: 38 }, ...Array(24).fill({ wch: 7 }), { wch: 8 }];
+      ws['!margins'] = { left: 0.2, right: 0.2, top: 0.3, bottom: 0.3, header: 0.1, footer: 0.1 };
+      XLSX.utils.book_append_sheet(wb, ws, 'Folha ' + pad(idx + 1));
+    });
+    XLSX.writeFile(wb, `cronograma_ferias_${ano}.xlsx`);
+    mostrarToast(`Excel baixado: ${folhas.length} aba(s)!`);
+  } catch (err) {
+    mostrarToast('Erro ao gerar Excel.');
+  }
+}
+
+/* PDF: 1 PÁGINA A4 PAISAGEM POR FOLHA */
 async function descarregarPDFCompleto() {
   const folhas = todasFolhas();
   if (!folhas.length) return;
@@ -304,9 +353,7 @@ function adicionarLinhaAbaixoFerias(b) { const tr = document.createElement('tr')
 function adicionarLinhaFimFerias(b) { const tr = document.createElement('tr'); tr.innerHTML = criarLinhaFerias('00'); b.closest('.folha-a4').querySelector('.corpo-tabela-ferias').appendChild(tr); reordenarNumFerias(); }
 function removerLinhaFerias(b) { const tr = b.closest('tr'); if (tr.parentNode.querySelectorAll('tr').length > 1) { tr.remove(); reordenarNumFerias(); } }
 
-/* ===== NUMERAÇÃO POR FOLHA =====
-   data-modo: 'c' = continua da anterior | 'r' = recomeça em data-inicio
-   Os valores ficam no próprio elemento da folha, então são salvos e restaurados. */
+/* ===== NUMERAÇÃO POR FOLHA ===== */
 function modoFolha(f) { return f.dataset.modo || (f.dataset.seguir === '0' ? 'r' : 'c'); }
 function inicioFolha(f) { const n = parseInt(f.dataset.inicio || '1', 10); return isNaN(n) || n < 0 ? 1 : n; }
 
@@ -372,7 +419,6 @@ function reordenarNumFerias(notificar = false) {
   agendarAutoSave();
 }
 
-/* Nova folha: mesma quantidade de linhas da 1ª folha, numeração continua por padrão */
 function linhasDaPrimeiraFolha() {
   const f = todasFolhas()[0];
   const n = f ? f.querySelectorAll('.corpo-tabela-ferias tr').length : 0;
