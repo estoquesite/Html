@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EPIs por função</title>
+<style>
+@page { size: A4; margin: 10mm; }
+:root{--bg:#ffffff;--card:#ffffff;--ink:#1f1f1f;--muted:#666666;--line:#e3e3e3;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.wrap{max-width:1040px;margin:0 auto;padding:28px 18px}
+.frame{background:var(--card);border:2px solid var(--ink);border-radius:20px;padding:26px 26px 22px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:14px;margin-bottom:18px}
+.top h1{font-family:Georgia,"Iowan Old Style",serif;font-size:30px;margin:0;letter-spacing:-.01em}
+.top p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.nums{display:flex;gap:20px}
+.nums div{text-align:right}
+.nums b{display:block;font-size:26px;line-height:1;font-variant-numeric:tabular-nums}
+.nums span{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.legend{list-style:none;display:flex;flex-wrap:wrap;gap:8px 14px;padding:0;margin:0;font-size:12.5px;color:var(--muted)}
+.legend li{display:flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+button.print{font:600 14px system-ui,sans-serif;background:var(--ink);color:var(--bg);border:0;border-radius:10px;padding:9px 16px;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.card{border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;display:flex;flex-direction:column;gap:10px;break-inside:avoid;position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--ink)}
+.card header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.card h2{font-size:14px;line-height:1.3;margin:0;font-weight:700}
+.badge{flex:none;font-size:11px;font-weight:700;background:var(--ink);color:var(--bg);border-radius:999px;padding:4px 9px;white-space:nowrap}
+.card ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:5px}
+.chip{font-size:11.5px;line-height:1.25;padding:4px 8px;border-radius:7px;background:color-mix(in srgb,var(--c) 13%,transparent);border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-left:3px solid var(--c)}
+.foot{margin-top:16px;font-size:11px;color:var(--muted)}
+@media (max-width:640px){.grid{grid-template-columns:1fr}.frame{padding:18px}}
+@media print{
+  @page{size:A4;margin:9mm}
+  html,body{background:#fff;color:#000;height:100%}
+  .wrap{padding:0;max-width:none;height:100%}
+  .frame{border:1.2px solid #000;border-radius:0;padding:10px;height:279mm;display:flex;flex-direction:column;overflow:hidden}
+  .top{margin-bottom:8px;padding-bottom:6px}
+  .top h1{font-size:22px}
+  .top p{font-size:10.5px;margin-top:2px}
+  .nums b{font-size:18px}
+  .nums span{font-size:8.5px}
+  .tools{margin-bottom:8px}
+  .legend{font-size:9px;gap:4px 12px}
+  .legend i{width:9px;height:9px}
+  .grid{flex:1;min-height:0;display:grid;grid-auto-rows:auto;align-content:stretch;gap:6px}
+  .card{padding:7px 8px;gap:5px;border-color:#888;min-height:0;overflow:hidden}
+  .card::before{background:#000;height:2.5px}
+  .card h2{font-size:10.5px}
+  .badge{background:#000;color:#fff;font-size:8.5px;padding:2px 6px}
+  .card ul{gap:2px}
+  .chip{font-size:8.2px;line-height:1.2;padding:2px 5px;border-left-width:2.5px}
+  .foot{margin-top:6px;font-size:8px}
+  button.print{display:none}
+}
+
+.top{flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.top > div:first-child{text-align:center}
+.nums{justify-content:center}
+.nums div{text-align:center}
+
+@media print{
+  .chip{background:var(--t) !important;color:#000 !important;border:1px solid var(--c) !important;border-left:4px solid var(--c) !important;font-weight:600}
+  .card{border:1px solid #777 !important}
+  .card::before{background:#000 !important}
+  .badge{background:#000 !important;color:#fff !important}
+  .legend i{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
+/* all text black, in screen and print */
+:root{--muted:#000000 !important;--ink:#000000 !important}
+body, .top h1, .top p, .nums b, .nums span, .legend li, .card h2, .chip{color:#000000 !important}
+.badge, button.print{color:#ffffff !important}
+@media print{
+  .badge{color:#ffffff !important}
+  button.print{display:none}
+}
+
+@media print{
+  .chip{color:#000000 !important;font-weight:700 !important;background:var(--t) !important;border:1.5px solid var(--c) !important;border-left:5px solid var(--c) !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .card h2, .top h1, .legend li{color:#000000 !important;font-weight:700 !important}
+}
+
+
+@media print{
+  @page{size:A4;margin:8mm}
+  .frame{height:276mm}
+  .grid{flex:1;min-height:0;grid-template-rows:repeat(5,minmax(auto,1fr));grid-auto-rows:auto;align-content:stretch}
+  .card{padding:6px 7px;gap:5px;overflow:hidden}
+  .card h2{font-size:9.2px !important}
+  .badge{font-size:6.8px !important}
+  .card ul{gap:3px}
+  .chip{background:#ffffff !important;color:#000000 !important;font-weight:700 !important;font-size:7.4px !important;border:1.5px solid var(--c) !important;border-left:4.5px solid var(--c) !important;padding:2px 5px !important;line-height:1.25 !important}
+}
+@media print{
+  .card{min-height:auto !important;overflow:visible !important}
+  .grid{grid-template-rows:repeat(5,minmax(auto,1fr)) !important}
+  
+}
+
+/* chips: white square with colored outline, on screen and in print */
+.chip{background:#ffffff !important;border:1.5px solid var(--c) !important;border-left:4.5px solid var(--c) !important;color:#000000 !important}
+@media print{ .frame{height:262mm !important;overflow:hidden !important} }
+@media print{ .frame{height:272mm !important;overflow:visible !important} .grid{flex:1 !important;min-height:0 !important} }
+
+.n{display:inline-block;min-width:1.45em;height:1.45em;line-height:1.45em;border-radius:50%;background:#000000;color:#ffffff;font-size:.78em;font-weight:700;text-align:center;margin-right:.35em;vertical-align:middle;padding:0 .1em;box-sizing:border-box}
+.legend-num{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px 10px;font-size:7.5px}
+.legend-num li{display:flex;align-items:flex-start;gap:4px;color:#000000 !important;line-height:1.2}
+.legend-num .n{font-size:7px;min-width:11px;height:11px;line-height:11px;margin-right:0;flex:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="frame">
+  <section class="top">
+    <div>
+      <h1>EPIs por função</h1>
+      <p>Equipamentos de proteção individual indicados para cada função</p>
+    </div>
+    <div class="nums">
+      <div><b>10</b><span>funções</span></div>
+      <div><b>20</b><span>EPIs</span></div>
+      <div><b>110</b><span>indicações</span></div>
+    </div>
+  </section>
+  <div class="tools">
+    <ul class="legend legend-num"><li><span class="n">1</span>Bota de segurança</li><li><span class="n">2</span>Capacete de segurança com jugular</li><li><span class="n">3</span>Cinto de segurança com talabarte</li><li><span class="n">4</span>Luva para proteção contra agentes químicos</li><li><span class="n">5</span>Luva de proteção contra agentes mecânicos</li><li><span class="n">6</span>Luva de proteção contra corte</li><li><span class="n">7</span>Luva de proteção térmica</li><li><span class="n">8</span>Luva nitrílica</li><li><span class="n">9</span>Luva de proteção elétrica de NR10</li><li><span class="n">10</span>Luca arctátil – NR10</li><li><span class="n">11</span>Balaclava de proteção elétrica NR10</li><li><span class="n">12</span>Óculos de segurança</li><li><span class="n">13</span>Protetor auditivo tipo concha</li><li><span class="n">14</span>Protetor auricular tipo plug</li><li><span class="n">15</span>Protetor facial térmico</li><li><span class="n">16</span>Protetor facial elétrico NR10</li><li><span class="n">17</span>Respirador semifacial PFF2</li><li><span class="n">18</span>Respirador semifacial com filtro para químicos</li><li><span class="n">19</span>Vestimenta térmica</li><li><span class="n">20</span>Vestimenta de proteção elétrica de NR10</li></ul>
+    <button class="print" onclick="window.print()">Imprimir</button>
+  </div>
+  <main class="grid">
+<article class="card">
+  <header><h2>Analista ADM, coordenador, gerente, técnico projetista</h2><span class="badge">7 EPIs</span></header>
+  <ul><li class="chip" style="--c:#6b7280;--t:#c1c4ca"><span class="n">1</span>Bota de segurança</li><li class="chip" style="--c:#2563eb;--t:#a3bdf7"><span class="n">2</span>Capacete de segurança com jugular</li><li class="chip" style="--c:#15803d;--t:#9dcaae"><span class="n">5</span>Luva de proteção contra agentes mecânicos</li><li class="chip" style="--c:#ca8a04;--t:#e9ce96"><span class="n">12</span>Óculos de segurança</li><li class="chip" style="--c:#06b6d4;--t:#97d1df"><span class="n">13</span>Protetor auditivo tipo concha</li><li class="chip" style="--c:#06b6d4;--t:#97d1df"><span class="n">14</span>Protetor auricular tipo plug</li><li class="chip" style="--c:#92400e;--t:#d1af9a"><span class="n">17</span>Respirador semifacial PFF2</li></ul>
+</article>
+<article class="card">
+  <header><h2>Analista manutenção, analista operacional, analista planejamento, engenheiro, técnico de segurança</h2><span class="badge">7 EPIs</span></header>
+  <ul><li class="chip" style="--c:#6b7280;--t:#c1c4ca"><span class="n">1</span>Bota de segurança</li><li class="chip" style="--c:#2563eb;--t:#a3bdf7"><span class="n">2</span>Capacete de segurança com jugular</li><li class="chip" style="--c:#15803d;--t:#9dcaae"><span class="n">5</span>Luva de proteção contra agentes mecânicos</li><li class="chip" style="--c:#ca8a04;--t:#e9ce96"><span class="n">12</span>Óculos de segurança</li><li class="chip" style="--c:#06b6d4;--t:#97d1df"><span class="n">13</span>Protetor auditivo tipo concha</li><li class="chip" style="--c:#06b6d4;--t:#97d1df"><span class="n">14</span>Protetor auricular tipo plug</li><li class="chip" style="--c:#92400e;--t:#d1af9a"><span class="n">17</span>Respirador semifacial PFF2</li></ul>
+</article>
+<article class="card">
+  <header><h2>Analista armazém e estoque, assistente operacional industriais</h2><span class="badge">7 EPIs</span></header>
+  <ul><li class="chip" style="--c:#6b7280;--t:#c1c4ca"><span class="n">1</span>Bota de segurança</li><li class="chip" style="--c:#2563eb;--t:#a3bdf7"><span class="n">2</span>Capacete de segurança com jugular</li><li class="chip" style="--c:#15803d;--t:#9dcaae"><span class="n">5</span>Luva de proteção contra agentes mecânicos</li><li class="chip" style="--c:#ca8a04;--t:#e9ce96"><span class="n">12</span>Óculos de segurança</li><li class="chip" style="--c:#06b6d4;--t:#97d1df"><span class="n">13</span>Protetor auditivo tipo concha</li><li class="chip" style="--c:#06b6d4;--t:#97d1df"><span class="n">14</span>Protetor auricular tipo plug</li><li class="chip" style="--c:#92400e;--t:#d1af9a"><span class="n">17</span>Respirador semifacial PFF2</li></ul>
+</article>
+<article class="card">
+  <header><h2>Operador equipamentos instalações</h2><span class="badge">13 EPIs</span></header>
+  <ul><li class="chip" style="--c:#6b7280;--t:#c1c4ca"><span class="n">1</span>Bota de segurança</li><li class="chip" style="--c:#2563eb;--t:#a3bdf7"><span class="n">2</span>Capacete de segurança com jugular</li><li class="chip" style="--c:#ea580c;--t:#f6b999"><span class="n">3</span>Cinto de segurança com talabarte</li><li class="chip" style="--c:#15803d;--t:#9dcaae"><span class="n">4</span>Luva para proteção contra agentes químicos</li><li class="chip" style="--c:#15803d;--t:#9dcaae"><span class="n">5</span>Luva de proteção contra agentes mecânicos</li><li class="chip" style="--c:#15803d;--t:#9dcaae"><span class="n">6</span>Luva de proteção contra corte</li><li class="chip" style="--c:#15803d;--t:#9dcaae"><span class="n">7</span>Luva de proteção térmica</li><li class="chip" style="--c:#15803d;--t:#9dcaae"><span class="n">8</span>Luva nitrílica</li><li class="chip" style="--c:#ca8a04;--t:#e9ce96"><span class="n">12</span>Óculos de segurança</li><li class="chip" style="--c:#06b6d4;--t:#97d1df"><span class="n">13</span>Protetor auditivo tipo concha</li><li class="chip" style="--c:#06b6d4;--t:#97d1df"><span class="n">14</span>Protetor auricular tipo plug</li><li class="chip" style="--c:#92400e;--t:#d1af9a"><span class="n">17</span>Respirador semifacial PFF2</li><li class="chip" style="--c:#92400e;--t:#d1af9a"><span class="n">18</span>Respirador semifacial com filtro para químicos</li></ul>
+</article>
+<article class="card">
+  <header><h2>Operador fabricação</h2><span class="badge">13 EPIs</span></header>
+  <ul><li class="chip" style="--c:#6b7280;--t:#c1c4ca"><span class="n">1</span>Bota de segurança</li><li class="chip" style="--c:#2563eb;--t:#a3bdf7"><span class="n">2</span>Capacete de segurança com jugular</li><li class="chip" style="--c:#ea580c;--t:#f6b999"><span class="n">3</span>Cinto de segurança com talabarte</li><li class="chip" style="--c:#15803d;--t:#9dcaae"><span class="n">4</span>Luva para proteção contra agentes químicos</li><li class="chip" style="--c:#15803d;--t:#9dcaae"><span class="n">5</span>Luva de proteção contra agentes mecânicos</li><li class="chip" style="--c:#15803d;--t:#9dcaae"><span class="n">6</span>Luva de proteção contra corte</li><li class="chip" style="--c:#15803d;--t:#9dcaae"><span class="n">7</span>Luva de proteção térmica</li><li class="chip" style="--c:#15803d;--t:#9dcaae"><span class="n">8</span>Luva nitrílica</li><li class="chip" style="--c:#ca8a04;--t:#e9ce96"><span class="n">12</span>Óculos de segurança</li><li class="chip" style="--c:#06b6d4;--t:#97d1df"><span class="n">13</span>Protetor auditivo tipo concha</li><li class="chip" style="--c:#06b6d4;--t:#97d1df"><span class="n">14</span>Protetor auricular tipo plug</li><li class="chip" style="--c:#92400e;--t:#d1af9a"><span class="n">17</span>Respirador semifacial PFF2</li><li class="chip" style="--c:#92400e;--t:#d1af9a"><span class="n">18</span>Respirador semifacial com filtro para químicos</li></ul>
+</article>
+<article class="card">
+  <header><h2>Assistente técnico laboratório, químico analista, técnico análise química, técnico controle e processo</h2><span class="badge">14 EPIs</span></header>
+  <ul><li class="chip" style="--c:#6b7280;--t:#c1c4ca"><span class="n">1</span>Bota de segurança</li><li class="chip" style="--c:#2563eb;--t:#a3bdf7"><span class="n">2</span>Capacete de segurança com jugular</li><li class="chip" style="--c:#15803d;--t:#9dcaae"><span class="n">4</span>Luva para proteção contra agentes químicos</li><li class="chip" style="--c:#15803d;--t:#9dcaae"><span class="n">5</span>Luva de proteção contra agentes mecânicos</li><li class="chip" style="--c:#15803d;--t:#9dcaae"><span class="n">6</span>Luva de proteção contra corte</li><li class="chip" style="--c:#15803d;--t:#9dcaae"><span class="n">7</span>Luva de proteção térmica</li><li class="chip" style="--c:#15803d;--t:#9dcaae"><span class="n">8</span>Luva nitrílica</li><li class="chip" style="--c:#ca8a04;--t:#e9ce96"><span class="n">12</span>Óculos de segurança</li><li class="chip" style="--c:#06b6d4;--t:#97d1df"><span class="n">13</span>Protetor auditivo tipo concha</li><li class="chip" style="--c:#06b6d4;--t:#97d1df"><span class="n">14</span>Protetor auricular tipo plug</li><li class="chip" style="--c:#db2777;--t:#f0a4c6"><span class="n">15</span>Protetor facial térmico</li><li class="chip" style="--c:#92400e;--t:#d1af9a"><span class="n">17</span>Respirador semifacial PFF2</li><li class="chip" style="--c:#92400e;--t:#d1af9a"><span class="n">18</span>Respirador semifacial com filtro para químicos</li><li class="chip" style="--c:#dc2626;--t:#f0a4a4"><span class="n">19</span>Vestimenta térmica</li></ul>
+</article>
+<article class="card">
+  <header><h2>Mecânico, técnico especializado manutenção</h2><span class="badge">13 EPIs</span></header>
+  <ul><li class="chip" style="--c:#6b7280;--t:#c1c4ca"><span class="n">1</span>Bota de segurança</li><li class="chip" style="--c:#2563eb;--t:#a3bdf7"><span class="n">2</span>Capacete de segurança com jugular</li><li class="chip" style="--c:#ea580c;--t:#f6b999"><span class="n">3</span>Cinto de segurança com talabarte</li><li class="chip" style="--c:#15803d;--t:#9dcaae"><span class="n">4</span>Luva para proteção contra agentes químicos</li><li class="chip" style="--c:#15803d;--t:#9dcaae"><span class="n">5</span>Luva de proteção contra agentes mecânicos</li><li class="chip" style="--c:#15803d;--t:#9dcaae"><span class="n">6</span>Luva de proteção contra corte</li><li class="chip" style="--c:#15803d;--t:#9dcaae"><span class="n">7</span>Luva de proteção térmica</li><li class="chip" style="--c:#15803d;--t:#9dcaae"><span class="n">8</span>Luva nitrílica</li><li class="chip" style="--c:#ca8a04;--t:#e9ce96"><span class="n">12</span>Óculos de segurança</li><li class="chip" style="--c:#06b6d4;--t:#97d1df"><span class="n">13</span>Protetor auditivo tipo concha</li><li class="chip" style="--c:#06b6d4;--t:#97d1df"><span class="n">14</span>Protetor auricular tipo plug</li><li class="chip" style="--c:#92400e;--t:#d1af9a"><span class="n">17</span>Respirador semifacial PFF2</li><li class="chip" style="--c:#92400e;--t:#d1af9a"><span class="n">18</span>Respirador semifacial com filtro para químicos</li></ul>
+</article>
+<article class="card">
+  <header><h2>Técnico usinagem</h2><span class="badge">13 EPIs</span></header>
+  <ul><li class="chip" style="--c:#6b7280;--t:#c1c4ca"><span class="n">1</span>Bota de segurança</li><li class="chip" style="--c:#2563eb;--t:#a3bdf7"><span class="n">2</span>Capacete de segurança com jugular</li><li class="chip" style="--c:#ea580c;--t:#f6b999"><span class="n">3</span>Cinto de segurança com talabarte</li><li class="chip" style="--c:#15803d;--t:#9dcaae"><span class="n">4</span>Luva para proteção contra agentes químicos</li><li class="chip" style="--c:#15803d;--t:#9dcaae"><span class="n">5</span>Luva de proteção contra agentes mecânicos</li><li class="chip" style="--c:#15803d;--t:#9dcaae"><span class="n">6</span>Luva de proteção contra corte</li><li class="chip" style="--c:#15803d;--t:#9dcaae"><span class="n">7</span>Luva de proteção térmica</li><li class="chip" style="--c:#15803d;--t:#9dcaae"><span class="n">8</span>Luva nitrílica</li><li class="chip" style="--c:#ca8a04;--t:#e9ce96"><span class="n">12</span>Óculos de segurança</li><li class="chip" style="--c:#06b6d4;--t:#97d1df"><span class="n">13</span>Protetor auditivo tipo concha</li><li class="chip" style="--c:#06b6d4;--t:#97d1df"><span class="n">14</span>Protetor auricular tipo plug</li><li class="chip" style="--c:#92400e;--t:#d1af9a"><span class="n">17</span>Respirador semifacial PFF2</li><li class="chip" style="--c:#92400e;--t:#d1af9a"><span class="n">18</span>Respirador semifacial com filtro para químicos</li></ul>
+</article>
+<article class="card">
+  <header><h2>Enfermeiro do trabalho</h2><span class="badge">6 EPIs</span></header>
+  <ul><li class="chip" style="--c:#6b7280;--t:#c1c4ca"><span class="n">1</span>Bota de segurança</li><li class="chip" style="--c:#2563eb;--t:#a3bdf7"><span class="n">2</span>Capacete de segurança com jugular</li><li class="chip" style="--c:#15803d;--t:#9dcaae"><span class="n">5</span>Luva de proteção contra agentes mecânicos</li><li class="chip" style="--c:#ca8a04;--t:#e9ce96"><span class="n">12</span>Óculos de segurança</li><li class="chip" style="--c:#06b6d4;--t:#97d1df"><span class="n">13</span>Protetor auditivo tipo concha</li><li class="chip" style="--c:#92400e;--t:#d1af9a"><span class="n">17</span>Respirador semifacial PFF2</li></ul>
+</article>
+<article class="card">
+  <header><h2>Analista automação, técnico automação, técnico eletricista</h2><span class="badge">17 EPIs</span></header>
+  <ul><li class="chip" style="--c:#6b7280;--t:#c1c4ca"><span class="n">1</span>Bota de segurança</li><li class="chip" style="--c:#2563eb;--t:#a3bdf7"><span class="n">2</span>Capacete de segurança com jugular</li><li class="chip" style="--c:#ea580c;--t:#f6b999"><span class="n">3</span>Cinto de segurança com talabarte</li><li class="chip" style="--c:#15803d;--t:#9dcaae"><span class="n">4</span>Luva para proteção contra agentes químicos</li><li class="chip" style="--c:#15803d;--t:#9dcaae"><span class="n">5</span>Luva de proteção contra agentes mecânicos</li><li class="chip" style="--c:#15803d;--t:#9dcaae"><span class="n">6</span>Luva de proteção contra corte</li><li class="chip" style="--c:#15803d;--t:#9dcaae"><span class="n">7</span>Luva de proteção térmica</li><li class="chip" style="--c:#15803d;--t:#9dcaae"><span class="n">8</span>Luva nitrílica</li><li class="chip" style="--c:#15803d;--t:#9dcaae"><span class="n">9</span>Luva de proteção elétrica de NR10</li><li class="chip" style="--c:#7c3aed;--t:#c8acf7"><span class="n">11</span>Balaclava de proteção elétrica NR10</li><li class="chip" style="--c:#ca8a04;--t:#e9ce96"><span class="n">12</span>Óculos de segurança</li><li class="chip" style="--c:#06b6d4;--t:#97d1df"><span class="n">13</span>Protetor auditivo tipo concha</li><li class="chip" style="--c:#06b6d4;--t:#97d1df"><span class="n">14</span>Protetor auricular tipo plug</li><li class="chip" style="--c:#db2777;--t:#f0a4c6"><span class="n">16</span>Protetor facial elétrico NR10</li><li class="chip" style="--c:#92400e;--t:#d1af9a"><span class="n">17</span>Respirador semifacial PFF2</li><li class="chip" style="--c:#92400e;--t:#d1af9a"><span class="n">18</span>Respirador semifacial com filtro para químicos</li><li class="chip" style="--c:#dc2626;--t:#f0a4a4"><span class="n">20</span>Vestimenta de proteção elétrica de NR10</li></ul>
+</article>
+</main>
+</div>
+</div>
+</body>
+</html>
