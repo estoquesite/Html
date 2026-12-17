@@ -3,250 +3,121 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Módulo 18 - Controle de EPI | Portal Vale</title>
+<title>Portal Operacional - Vale (Menu Mestre)</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script>tailwind.config = { darkMode: 'class' }</script>
 <style>
   body { font-family:'Segoe UI', system-ui, sans-serif; background:#f0f4f8; color:#1e293b; min-height:100vh; padding:20px 16px; }
   .dark body { background:#0f172a; color:#e2e8f0; }
   :focus-visible { outline:2px solid #007e7a; outline-offset:2px; }
-  @media print {
-    body { background:#fff !important; color:#000 !important; padding:0; }
-    .no-print { display:none !important; }
-    table { font-size:11px; }
-  }
+  .card-modulo { background:#fff; border-radius:12px; border:1px solid #e2e8f0; box-shadow:0 4px 6px -1px rgba(0,0,0,.03); padding:20px; display:flex; flex-direction:column;
+    justify-content:space-between; text-decoration:none; transition:transform .2s, box-shadow .2s; position:relative; overflow:hidden; min-height:180px; }
+  .card-modulo::before { content:''; position:absolute; inset:0 0 auto 0; height:4px; background:var(--c); }
+  .card-modulo:hover { transform:translateY(-4px); box-shadow:0 14px 25px -4px rgba(0,0,0,.1); border-color:#cbd5e1; }
+  .dark .card-modulo { background:#1e293b; border-color:#334155; }
+  .dark .card-modulo .tit { color:#f1f5f9; } .dark .card-modulo .desc { color:#94a3b8; } .dark .card-modulo .rod { border-color:#334155; }
+  .card-icone { width:42px; height:42px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:20px; background:var(--bg); }
+  .tecla { font-size:10px; font-weight:800; background:#f1f5f9; color:#64748b; padding:2px 6px; border-radius:4px; border:1px solid #cbd5e1; }
+  .dark .tecla { background:#0f172a; border-color:#475569; color:#94a3b8; }
+  @media (prefers-reduced-motion: reduce) { .card-modulo { transition:none; } .card-modulo:hover { transform:none; } }
 </style>
 </head>
 <body>
 
-<div class="max-w-[1200px] w-full mx-auto">
-  <!-- Cabeçalho -->
-  <header class="bg-gradient-to-r from-[#007e7a] to-[#005a57] text-white p-5 sm:p-6 rounded-2xl shadow-lg mb-6 no-print">
+<div class="max-w-[1100px] w-full mx-auto">
+  <header class="bg-gradient-to-r from-[#007e7a] to-[#005a57] text-white p-6 sm:p-7 rounded-2xl shadow-lg mb-6">
     <div class="flex flex-col sm:flex-row justify-between items-center gap-4">
-      <div class="flex items-center gap-3 text-center sm:text-left">
-        <a href="index.html" class="bg-white/10 hover:bg-white/20 border border-white/10 rounded-xl px-3 py-2 text-xs font-bold transition" title="Voltar ao Menu Mestre">⬅ Menu</a>
-        <div class="h-6 w-px bg-teal-300/40 hidden sm:block"></div>
-        <div>
-          <div class="flex items-center justify-center sm:justify-start gap-2">
-            <span class="text-xl">🦺</span>
-            <h1 class="text-lg font-extrabold tracking-wide">Módulo 18 — Controle de EPI</h1>
-          </div>
-          <p class="text-xs text-teal-100/90 mt-0.5">Entrega, devolução, validade de CA e rastreabilidade de Equipamentos de Proteção Individual</p>
+      <div class="text-center sm:text-left">
+        <div class="flex items-center justify-center sm:justify-start gap-3">
+          <span class="text-2xl font-black tracking-widest text-teal-100">VALE</span>
+          <div class="h-5 w-px bg-teal-300/40"></div>
+          <h1 class="text-lg font-extrabold tracking-wide">Portal Operacional</h1>
+          <span class="bg-amber-500 text-white font-black text-[10px] px-2 py-0.5 rounded">v09</span>
         </div>
+        <p class="text-xs text-teal-100/90 mt-1 font-medium">Gestão diária, segurança, equipamentos, equipas, FMDS, ordens de venda e EPI</p>
       </div>
       <div class="flex items-center gap-2">
-        <button id="bExportar" class="bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl px-3 py-2 text-xs font-bold transition">⬇ CSV</button>
-        <button onclick="window.print()" class="bg-white/10 hover:bg-white/20 border border-white/10 rounded-xl px-3 py-2 text-xs font-bold transition">🖨 Imprimir</button>
-        <button id="bTema" class="bg-white/10 hover:bg-white/20 border border-white/10 rounded-xl px-3 py-2 text-xs" aria-label="Alternar tema">🌙</button>
+        <div class="flex items-center gap-3 bg-white/10 px-3.5 py-1.5 rounded-xl text-xs font-semibold border border-white/10">
+          <span id="relogio">--:--:--</span><span class="text-teal-200">|</span><span id="data">--/--/----</span>
+        </div>
+        <button id="bTema" class="bg-white/10 hover:bg-white/20 border border-white/10 rounded-xl px-3 py-1.5 text-xs" aria-label="Alternar tema">🌙</button>
       </div>
     </div>
   </header>
 
-  <!-- Indicadores -->
-  <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6 no-print">
-    <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-4 shadow-sm">
-      <p class="text-xs text-slate-500 dark:text-slate-400 font-semibold">Total de Registros</p>
-      <p id="kpiTotal" class="text-2xl font-black text-slate-800 dark:text-white mt-1">0</p>
-    </div>
-    <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-4 shadow-sm">
-      <p class="text-xs text-slate-500 dark:text-slate-400 font-semibold">Em Uso (Ativos)</p>
-      <p id="kpiAtivos" class="text-2xl font-black text-emerald-600 mt-1">0</p>
-    </div>
-    <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-4 shadow-sm">
-      <p class="text-xs text-slate-500 dark:text-slate-400 font-semibold">Devolvidos / Trocados</p>
-      <p id="kpiDevolvidos" class="text-2xl font-black text-sky-600 mt-1">0</p>
-    </div>
-    <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-4 shadow-sm">
-      <p class="text-xs text-slate-500 dark:text-slate-400 font-semibold">CA Vencido / Alerta (30d)</p>
-      <p id="kpiAlerta" class="text-2xl font-black text-amber-600 mt-1">0</p>
-    </div>
-  </section>
+  <input id="busca" type="search" placeholder="🔍 Procurar módulo (ex: funcionários, férias, notebook, FMDS, EPI)" aria-label="Procurar módulo"
+    class="w-full mb-4 text-sm p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm">
 
-  <!-- Formulário de Lançamento -->
-  <section class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-5 shadow-sm mb-6 no-print">
-    <h2 class="text-sm font-bold text-slate-800 dark:text-slate-100 mb-3">➕ Nova Entrega de EPI</h2>
-    <form id="formEpi" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-      <input id="colaborador" required placeholder="Nome do colaborador *" class="p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900">
-      <input id="matricula" placeholder="Matrícula" class="p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900">
-      <input id="setor" placeholder="Setor / Equipe" class="p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900">
-      <input id="epi" required placeholder="Descrição do EPI (ex: Bota, Capacete) *" class="p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900">
-      <input id="ca" required placeholder="Nº do CA *" class="p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900">
-      <div>
-        <label class="block text-[10px] text-slate-500 mb-0.5">Validade do CA</label>
-        <input id="validadeCa" type="date" class="w-full p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900">
-      </div>
-      <div class="grid grid-cols-2 gap-2">
-        <input id="tamanho" placeholder="Tam. (P/M/42)" class="p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900">
-        <input id="qtd" type="number" min="1" value="1" placeholder="Qtd" class="p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900">
-      </div>
-      <div>
-        <label class="block text-[10px] text-slate-500 mb-0.5">Data da Entrega</label>
-        <input id="dataEntrega" type="date" required class="w-full p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900">
-      </div>
-      <input id="obs" placeholder="Observação / Motivo da troca" class="sm:col-span-2 lg:col-span-3 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900">
-      <button type="submit" class="bg-[#007e7a] hover:bg-[#005a57] text-white font-bold rounded-lg p-2.5 transition">Salvar Entrega</button>
-    </form>
-  </section>
+  <nav id="grade" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" aria-label="Módulos"></nav>
+  <p id="vazio" class="hidden text-center text-sm text-slate-400 italic py-8">Nenhum módulo encontrado para essa pesquisa.</p>
 
-  <!-- Filtros -->
-  <div class="flex flex-col sm:flex-row gap-3 mb-4 no-print">
-    <input id="busca" type="search" placeholder="🔍 Buscar por colaborador, matrícula, EPI ou CA..." class="flex-1 text-xs p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
-    <select id="filtroStatus" class="text-xs p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
-      <option value="">Todos os status</option>
-      <option value="Em uso">Em uso</option>
-      <option value="Devolvido">Devolvido</option>
-    </select>
-  </div>
-
-  <!-- Tabela -->
-  <section class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-sm overflow-hidden">
-    <div class="overflow-x-auto">
-      <table class="w-full text-left text-xs">
-        <thead class="bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300 uppercase text-[10px] tracking-wider">
-          <tr>
-            <th class="p-3">Colaborador</th>
-            <th class="p-3">EPI</th>
-            <th class="p-3">CA / Validade</th>
-            <th class="p-3 text-center">Tam. / Qtd</th>
-            <th class="p-3">Entrega</th>
-            <th class="p-3">Status</th>
-            <th class="p-3 text-right no-print">Ações</th>
-          </tr>
-        </thead>
-        <tbody id="tabela" class="divide-y divide-slate-100 dark:divide-slate-700"></tbody>
-      </table>
-    </div>
-    <p id="vazio" class="hidden text-center text-sm text-slate-400 italic py-8">Nenhum registro de EPI encontrado.</p>
-  </section>
-
-  <footer class="mt-6 text-center text-xs text-slate-400 no-print">
-    Módulo 18 — Controle de EPI • Dados salvos localmente no navegador
+  <footer class="mt-8 text-center text-xs text-slate-400 font-medium space-y-1">
+    <p>Sistema Operacional Integrado • Portal Vale Corporativo</p>
+    <p class="text-[10px]">Atalhos: tecla ` abre o Módulo 00; teclas 1 a 9 abrem os módulos 1 a 9; 0 abre o 10; – (hífen) abre o 11; F abre o Quadro FMDS (Módulo 14); G abre a Agenda da Sala G2 (Módulo 16); P abre o Passaporte (Módulo 17); E abre o Controle de EPI (Módulo 18).</p>
   </footer>
 </div>
 
 <script>
-const CHAVE = 'vale_modulo18_epi';
+const MODULOS = [
+  ['00', '🏢', 'Central de Funcionários', 'Base mestre de colaboradores para digitação, ordenação A-Z, cópia rápida para outros módulos e cadastro.', '#0f766e', '#ccfbf1', '`'],
+  [1, '📋', 'DDS & Emociograma', 'Controle semanal com carinhas de emociograma, registro de rubricas e impressão A4 paisagem.', '#007e7a', '#e6f4f4', '1'],
+  [2, '📅', 'Matriz Anual de DDS', 'Grelha anual completa (12 meses) com visibilidade por semestre/trimestre e autoajuste.', '#007e7a', '#e6f4f4', '2'],
+  [3, '🏖️', 'Cronograma de Férias', 'Planejamento anual de início e término das férias da equipe com controle de saldo de dias.', '#db2777', '#fce7f3', '3'],
+  [4, '🎂', 'Aniversariantes do Ano', 'Grade dos 12 meses preenchendo a folha A4, com ordenação cronológica por dia.', '#db2777', '#fce7f3', '4'],
+  [5, '📊', 'Absenteísmo & Justificativas', 'Registro padronizado de ocorrências (AT, FA, CO, FO) com resumo e lançamento rápido.', '#db2777', '#fce7f3', '5'],
+  [6, '🎓', 'Gestão de Treinamentos', 'Capacitações com cadastro de turma em lote, busca, indicadores por status, nuvem e exportação CSV.', '#059669', '#ecfdf5', '6'],
+  [7, '💳', 'Compras Cartão Corporativo', 'Compras no cartão com itens agrupados, leitura de nota fiscal e links, controle de entrega e CSV.', '#6366f1', '#eef2ff', '7'],
+  [8, '📄', 'Gestão de FDS / FISPQ', 'Fichas de segurança por produto e fornecedor, PDFs guardados no aparelho, junção em um só PDF e leitura por foto.', '#0891b2', '#ecfeff', '8'],
+  [9, '💻', 'Controle de Notebooks', 'Entrega e recebimento com leitor de código de barras, patrimônio, termos, status e alerta de duplicidade.', '#d97706', '#fef3c7', '9'],
+  [10, '👥', 'Troca dos Participantes FMDS', 'Matriz de rotação de participantes (SSMA, Pessoas, Produtividade, Qualidade) com folhas de 24 linhas e salvamento automático.', '#475569', '#f1f5f9', '0'],
+  [11, '📑', 'Controle de OV (Ordens de Venda)', 'Rastreio de Ordens de Venda (ZVSU / sucatas e resíduos), saldos, emissor, pesagens e remessas.', '#0284c7', '#e0f2fe', '-'],
+  [14, '📊', 'Quadro FMDS', 'Gestão visual integrada dos 5 pilares: Safety, Quality, Delivery, Cost e Morale com indicadores e planos de ação.', '#7c3aed', '#f3e8ff', 'f'],
+  [16, '📅', 'Agenda da Sala de Reunião G2', 'Agenda semanal da sala G2 com horário das 07:30 às 16:30, feriados bloqueados e impressão A4 paisagem.', '#be123c', '#ffe4e6', 'g'],
+  [17, '🪪', 'Passaporte de Treinamentos', 'Gerador do passaporte em tamanho de crachá: busca por matrícula ou nome e impressão direta.', '#4338ca', '#e0e7ff', 'p'],
+  [18, '🦺', 'Controle de EPI', 'Entrega, devolução, validade de CA e rastreabilidade de Equipamentos de Proteção Individual.', '#ea580c', '#ffedd5', 'e']
+];
+
+const ROTAS = Object.fromEntries(MODULOS.map(m => [String(m[6]).toLowerCase(), `modulo${m[0]}.html`]));
+// Permite abrir o Módulo 00 tanto com crase (`) quanto apóstrofo (')
+ROTAS["'"] = "modulo00.html";
+
+const nomeTecla = t => {
+  if (t === '-') return 'Tecla –';
+  if (t === '`') return 'Tecla `';
+  if (t === 'f') return 'Tecla F';
+  if (t === 'g') return 'Tecla G';
+  if (t === 'p') return 'Tecla P';
+  if (t === 'e') return 'Tecla E';
+  return `Tecla ${t}`;
+};
 const $ = id => document.getElementById(id);
-let registros = JSON.parse(localStorage.getItem(CHAVE) || '[]');
 
-function salvar() {
-  localStorage.setItem(CHAVE, JSON.stringify(registros));
+function desenhar(filtro = '') {
+  const f = filtro.trim().toLowerCase();
+  const lista = MODULOS.filter(m => !f || (m[2] + ' ' + m[3]).toLowerCase().includes(f) || String(m[0]) === f);
+  $('grade').innerHTML = lista.map(([n, ico, tit, desc, cor, bg, tecla]) => `
+    <a href="modulo${n}.html" class="card-modulo" style="--c:${cor};--bg:${bg}" title="Atalho: ${nomeTecla(tecla)}">
+      <div>
+        <div class="flex justify-between items-center mb-3">
+          <div class="card-icone" aria-hidden="true">${ico}</div>
+          <span class="tecla">${nomeTecla(tecla)}</span>
+        </div>
+        <div class="tit text-sm font-bold text-slate-800 mb-1">${tit}</div>
+        <div class="desc text-xs text-slate-500 leading-relaxed mb-3">${desc}</div>
+      </div>
+      <div class="rod border-t border-slate-100 pt-2.5 flex items-center justify-between text-xs font-bold" style="color:${cor}">
+        <span>Abrir Módulo ${n}</span>
+        <span aria-hidden="true">➔</span>
+      </div>
+    </a>`).join('');
+  $('vazio').classList.toggle('hidden', lista.length > 0);
 }
 
-function statusCA(dataVal) {
-  if (!dataVal) return { texto: '—', classe: 'text-slate-400', alerta: false };
-  const hoje = new Date(); hoje.setHours(0,0,0,0);
-  const val = new Date(dataVal + 'T00:00:00');
-  const diff = Math.ceil((val - hoje) / 86400000);
-  if (diff < 0) return { texto: 'Vencido', classe: 'text-rose-600 font-bold', alerta: true };
-  if (diff <= 30) return { texto: `Vence em ${diff}d`, classe: 'text-amber-600 font-bold', alerta: true };
-  return { texto: 'Válido', classe: 'text-emerald-600', alerta: false };
+function relogio() {
+  const d = new Date();
+  $('relogio').textContent = d.toLocaleTimeString('pt-BR');
+  $('data').textContent = d.toLocaleDateString('pt-BR');
 }
-
-function formatarData(d) {
-  if (!d) return '—';
-  const [a, m, dia] = d.split('-');
-  return `${dia}/${m}/${a}`;
-}
-
-function renderizar() {
-  const f = $('busca').value.trim().toLowerCase();
-  const fs = $('filtroStatus').value;
-
-  const filtrados = registros.filter(r => {
-    const bateTexto = !f || `${r.colaborador} ${r.matricula} ${r.setor} ${r.epi} ${r.ca}`.toLowerCase().includes(f);
-    const bateStatus = !fs || r.status === fs;
-    return bateTexto && bateStatus;
-  });
-
-  $('kpiTotal').textContent = registros.length;
-  $('kpiAtivos').textContent = registros.filter(r => r.status === 'Em uso').length;
-  $('kpiDevolvidos').textContent = registros.filter(r => r.status === 'Devolvido').length;
-  $('kpiAlerta').textContent = registros.filter(r => r.status === 'Em uso' && statusCA(r.validadeCa).alerta).length;
-
-  $('tabela').innerHTML = filtrados.map(r => {
-    const st = statusCA(r.validadeCa);
-    const badge = r.status === 'Em uso'
-      ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'
-      : 'bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300';
-    return `
-      <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/40">
-        <td class="p-3">
-          <div class="font-bold text-slate-800 dark:text-slate-100">${r.colaborador}</div>
-          <div class="text-[10px] text-slate-500">${r.matricula || 'S/ mat.'} • ${r.setor || 'S/ setor'}</div>
-        </td>
-        <td class="p-3">
-          <div class="font-semibold">${r.epi}</div>
-          ${r.obs ? `<div class="text-[10px] text-slate-400">${r.obs}</div>` : ''}
-        </td>
-        <td class="p-3">
-          <div class="font-mono font-bold">${r.ca}</div>
-          <div class="text-[10px] ${st.classe}">${formatarData(r.validadeCa)} (${st.texto})</div>
-        </td>
-        <td class="p-3 text-center font-semibold">${r.tamanho || '—'} / ${r.qtd}</td>
-        <td class="p-3">${formatarData(r.dataEntrega)}</td>
-        <td class="p-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badge}">${r.status}</span></td>
-        <td class="p-3 text-right whitespace-nowrap no-print space-x-1">
-          <button onclick="alternarStatus('${r.id}')" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-[10px] font-bold">
-            ${r.status === 'Em uso' ? 'Devolver' : 'Reativar'}
-          </button>
-          <button onclick="excluir('${r.id}')" class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-600 dark:bg-rose-900/30 text-[10px] font-bold">Excluir</button>
-        </td>
-      </tr>`;
-  }).join('');
-
-  $('vazio').classList.toggle('hidden', filtrados.length > 0);
-}
-
-window.alternarStatus = id => {
-  const item = registros.find(r => r.id === id);
-  if (!item) return;
-  item.status = item.status === 'Em uso' ? 'Devolvido' : 'Em uso';
-  salvar();
-  renderizar();
-};
-
-window.excluir = id => {
-  if (!confirm('Deseja excluir este registro de EPI?')) return;
-  registros = registros.filter(r => r.id !== id);
-  salvar();
-  renderizar();
-};
-
-$('formEpi').onsubmit = e => {
-  e.preventDefault();
-  registros.unshift({
-    id: Date.now().toString(),
-    colaborador: $('colaborador').value.trim(),
-    matricula: $('matricula').value.trim(),
-    setor: $('setor').value.trim(),
-    epi: $('epi').value.trim(),
-    ca: $('ca').value.trim(),
-    validadeCa: $('validadeCa').value,
-    tamanho: $('tamanho').value.trim(),
-    qtd: Number($('qtd').value) || 1,
-    dataEntrega: $('dataEntrega').value,
-    obs: $('obs').value.trim(),
-    status: 'Em uso'
-  });
-  salvar();
-  e.target.reset();
-  $('dataEntrega').value = new Date().toISOString().split('T')[0];
-  $('qtd').value = 1;
-  renderizar();
-};
-
-$('bExportar').onclick = () => {
-  if (!registros.length) return alert('Nenhum registro para exportar.');
-  const cab = ['Colaborador','Matricula','Setor','EPI','CA','Validade CA','Tamanho','Qtd','Data Entrega','Status','Observacao'];
-  const linhas = registros.map(r => [r.colaborador,r.matricula,r.setor,r.epi,r.ca,r.validadeCa,r.tamanho,r.qtd,r.dataEntrega,r.status,r.obs]
-    .map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(';'));
-  const blob = new Blob(['\uFEFF' + [cab.join(';'), ...linhas].join('\n')], { type: 'text/csv;charset=utf-8;' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `controle_epi_${new Date().toISOString().split('T')[0]}.csv`;
-  a.click();
-};
 
 function tema(escuro) {
   document.documentElement.classList.toggle('dark', escuro);
@@ -254,15 +125,29 @@ function tema(escuro) {
   try { localStorage.setItem('tema_portal', escuro ? 'dark' : 'light'); } catch {}
 }
 
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const t = e.target;
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable) return;
+  const teclaLower = e.key.toLowerCase();
+  if (ROTAS[teclaLower]) location.href = ROTAS[teclaLower];
+});
+
 window.addEventListener('DOMContentLoaded', () => {
   let escuro = false;
   try { const s = localStorage.getItem('tema_portal'); escuro = s ? s === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; } catch {}
   tema(escuro);
-  $('dataEntrega').value = new Date().toISOString().split('T')[0];
+  relogio();
+  setInterval(relogio, 1000);
+  desenhar();
   $('bTema').onclick = () => tema(!document.documentElement.classList.contains('dark'));
-  $('busca').oninput = renderizar;
-  $('filtroStatus').onchange = renderizar;
-  renderizar();
+  $('busca').oninput = e => desenhar(e.target.value);
+  $('busca').onkeydown = e => {
+    if (e.key === 'Enter') {
+      const a = document.querySelector('#grade a');
+      if (a) location.href = a.href;
+    }
+  };
 });
 </script>
 </body>
