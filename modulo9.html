@@ -25,7 +25,7 @@
         .txt-cor { color: #b45309; font-weight: 500; display: inline-block; }
         .dark .txt-cor { color: #fbbf24; }
 
-        /* Campos piscando: amarelinho bem fraquinho */
+        /* Campos piscando: amarelinho suave */
         @keyframes pulsoAmareloSuave {
             0%   { border-color: #fcd34d; box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
             100% { border-color: #f59e0b; box-shadow: 0 0 12px 2px rgba(245, 158, 11, 0.55); }
@@ -33,6 +33,42 @@
         .campo-amarelo {
             border: 2px solid #fcd34d !important;
             animation: pulsoAmareloSuave 1.4s infinite alternate ease-in-out;
+        }
+
+        /* Campo principal STATUS: Rosa Fluorescente Piscando */
+        @keyframes pulsoRosaNeon {
+            0% {
+                border-color: #ff69b4;
+                box-shadow: 0 0 4px 0 rgba(255, 0, 127, 0.45), inset 0 0 4px rgba(255, 20, 147, 0.12);
+                background-color: #fff0f7;
+            }
+            100% {
+                border-color: #ff007f;
+                box-shadow: 0 0 16px 4px rgba(255, 0, 127, 0.85), inset 0 0 8px rgba(255, 20, 147, 0.25);
+                background-color: #ffd6eb;
+            }
+        }
+        @keyframes pulsoRosaNeonDark {
+            0% {
+                border-color: #ff69b4;
+                box-shadow: 0 0 4px 0 rgba(255, 0, 127, 0.5);
+                background-color: #2d0a1e;
+            }
+            100% {
+                border-color: #ff007f;
+                box-shadow: 0 0 18px 4px rgba(255, 0, 127, 0.9);
+                background-color: #4a0d2f;
+            }
+        }
+        .campo-rosa-neon {
+            border: 2.5px solid #ff007f !important;
+            color: #9d174d !important;
+            font-weight: 800 !important;
+            animation: pulsoRosaNeon 1s infinite alternate ease-in-out !important;
+        }
+        .dark .campo-rosa-neon {
+            color: #ff99cc !important;
+            animation: pulsoRosaNeonDark 1s infinite alternate ease-in-out !important;
         }
 
         /* Nome do colaborador */
@@ -107,7 +143,7 @@
 
         <div id="alertaSistema" class="hidden p-3 rounded-xl text-xs font-bold text-center transition-all"></div>
 
-        <!-- CONTADORES (por status) -->
+        <!-- CONTADORES (por status, começando por Em estoque) -->
         <div id="contadores" class="grid grid-cols-2 md:grid-cols-6 gap-3"></div>
 
         <!-- SCANNER -->
@@ -158,10 +194,10 @@
 
                         <div>
                             <div class="flex justify-between items-center mb-1">
-                                <label class="block text-[10px] font-bold text-slate-500 uppercase">Status</label>
-                                <button type="button" onclick="abrirModalStatus()" class="text-[11px] bg-purple-100 hover:bg-purple-200 text-purple-700 font-black w-6 h-5 rounded-md leading-none cursor-pointer" title="Gerenciar status">+</button>
+                                <label class="block text-[10px] font-black text-[#ff007f] dark:text-[#ff69b4] uppercase">Status * <span class="text-[9px] font-bold">(DEFINE A CATEGORIA)</span></label>
+                                <button type="button" onclick="abrirModalStatus()" class="text-[11px] bg-pink-100 hover:bg-pink-200 text-pink-700 font-black w-6 h-5 rounded-md leading-none cursor-pointer" title="Gerenciar status">+</button>
                             </div>
-                            <select id="status" class="campo-amarelo campo-sel w-full p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl font-bold dark:text-white outline-none"></select>
+                            <select id="status" class="campo-rosa-neon campo-sel w-full p-2.5 rounded-xl font-extrabold outline-none cursor-pointer"></select>
                         </div>
                         <div>
                             <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Colaborador</label>
@@ -187,7 +223,7 @@
                             <input type="date" id="dataMov" class="campo-amarelo w-full p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl font-bold dark:text-white outline-none">
                         </div>
                     </div>
-                    <p class="text-[10px] text-slate-400 mt-2">Recebimento: o colaborador entregou o notebook. Entrega: o notebook saiu para um colaborador. Devolução para TI: o colaborador devolveu ao TI. Ao trocar o movimento, o status é sugerido, mas você pode alterar antes de salvar. Para lançar outro notebook do mesmo colaborador, use "+ Adicionar outro".</p>
+                    <p class="text-[10px] text-slate-400 mt-2">Recebimento: o colaborador entregou o notebook. Entrega: o notebook saiu para um colaborador. Devolução para TI: o colaborador devolveu ao TI. O campo <span class="font-bold text-[#ff007f]">Status (rosa fluorescente)</span> define diretamente para qual categoria o notebook vai na tabela.</p>
                 </div>
 
                 <div>
@@ -328,10 +364,10 @@
                     <input type="text" id="editPatrimonio" class="campo-amarelo uppercase-input w-full p-2 bg-slate-50 dark:bg-slate-900 rounded-xl dark:text-white font-bold outline-none"></div>
                 <div>
                     <div class="flex justify-between items-center mb-1">
-                        <label class="block text-[10px] font-bold text-slate-400 uppercase">Status</label>
-                        <button type="button" onclick="abrirModalStatus()" class="text-[11px] bg-purple-100 hover:bg-purple-200 text-purple-700 font-black w-6 h-5 rounded-md leading-none cursor-pointer" title="Gerenciar status">+</button>
+                        <label class="block text-[10px] font-black text-[#ff007f] dark:text-[#ff69b4] uppercase">Status * (Categoria)</label>
+                        <button type="button" onclick="abrirModalStatus()" class="text-[11px] bg-pink-100 hover:bg-pink-200 text-pink-700 font-black w-6 h-5 rounded-md leading-none cursor-pointer" title="Gerenciar status">+</button>
                     </div>
-                    <select id="editStatus" class="campo-amarelo w-full p-2 bg-slate-50 dark:bg-slate-900 rounded-xl dark:text-white font-bold outline-none"></select>
+                    <select id="editStatus" class="campo-rosa-neon w-full p-2 rounded-xl font-extrabold outline-none cursor-pointer"></select>
                 </div>
                 <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Colaborador (quem recebeu / retirou / entregou)</label>
                     <input type="text" id="editColaborador" class="campo-amarelo uppercase-input w-full p-2 bg-slate-50 dark:bg-slate-900 rounded-xl dark:text-white font-bold outline-none"></div>
@@ -392,6 +428,16 @@
         const dataHoje = () => new Date().toISOString().split('T')[0];
         const ehEstoque = (st) => /estoque/i.test(st || '');
 
+        // Prioridade de exibição: 1º Em estoque, 2º Devolvidos, 3º Entregue ao colaborador
+        const ordemPrioridadeStatus = (nome) => {
+            const s = String(nome || '').toLowerCase();
+            if (/estoque/.test(s)) return 0;
+            if (/devolv/.test(s)) return 1;
+            if (/entregue|colaborador/.test(s)) return 2;
+            if (s === '') return 99;
+            return 10;
+        };
+
         const normalizarMov = (m) => {
             const s = String(m || '').trim();
             if (listaMov.includes(s)) return s;
@@ -427,7 +473,6 @@
             return PALETA[(i < 0 ? 0 : i) % PALETA.length];
         };
 
-        // Sugestão de status: só é usada quando o movimento muda no formulário.
         function ajustarStatusPorMovimento(idMov, idStatus) {
             const mov = v(idMov);
             const st = document.getElementById(idStatus);
@@ -443,9 +488,9 @@
             atualizarTodosSelects();
             carregarDoLocalStorage();
 
-            // Chamado e observação ficam sem piscar
+            // Mantém o pulso amarelo apenas nos demais campos (preservando o rosa fluorescente no Status)
             document.querySelectorAll('#notebookForm input:not([type=hidden]), #notebookForm select, #notebookForm textarea').forEach(el => {
-                if (true) {
+                if (el.id !== 'status') {
                     el.classList.add('campo-amarelo');
                 }
             });
@@ -485,8 +530,14 @@
         }
 
         function atualizarTodosSelects() {
-            preencherSelectLista(document.getElementById('status'), listaStatus, v('status'));
-            preencherSelectLista(document.getElementById('editStatus'), listaStatus, v('editStatus'));
+            const statusOrdenados = [...listaStatus].sort((a, b) => {
+                const pa = ordemPrioridadeStatus(a);
+                const pb = ordemPrioridadeStatus(b);
+                return pa !== pb ? pa - pb : a.localeCompare(b, 'pt-BR');
+            });
+
+            preencherSelectLista(document.getElementById('status'), statusOrdenados, v('status'));
+            preencherSelectLista(document.getElementById('editStatus'), statusOrdenados, v('editStatus'));
             preencherSelectLista(document.getElementById('tipo'), listaTipos, v('tipo'));
             preencherSelectLista(document.getElementById('editTipo'), listaTipos, v('editTipo'));
             preencherSelectLista(document.getElementById('movimento'), listaMov, v('movimento') || 'Recebimento');
@@ -496,7 +547,7 @@
             const atualF = filtro.value;
             filtro.innerHTML = '';
             filtro.appendChild(new Option('Todos os status', ''));
-            listaStatus.forEach(st => filtro.appendChild(new Option(st, st)));
+            statusOrdenados.forEach(st => filtro.appendChild(new Option(st, st)));
             filtro.value = atualF;
 
             atualizarContadores();
@@ -513,7 +564,6 @@
             try { salvos = JSON.parse(localStorage.getItem('modulo9_motivos') || '[]'); } catch (e) { salvos = []; }
 
             if (!localStorage.getItem('modulo9_motivos_v3')) {
-                // Migração: mantém só os motivos criados pelo usuário e põe os novos padrão
                 const customs = salvos.filter(m => m && m.nome && !MOTIVOS_ANTIGOS.includes(m.nome));
                 listaMotivos = [...MOTIVOS_PADRAO, ...customs];
                 localStorage.setItem('modulo9_motivos_v3', '1');
@@ -582,12 +632,18 @@
             fecharModalNova();
         }
 
-        // ================= CONTADORES (por status) =================
+        // ================= CONTADORES (por status, Em estoque em 1º) =================
         function atualizarContadores() {
             const box = document.getElementById('contadores');
             if (!box) return;
+            const statusOrdenados = [...listaStatus].sort((a, b) => {
+                const pa = ordemPrioridadeStatus(a);
+                const pb = ordemPrioridadeStatus(b);
+                return pa !== pb ? pa - pb : a.localeCompare(b, 'pt-BR');
+            });
+
             const cards = [{ rotulo: 'Total', qtd: notebooks.length, cor: null }];
-            listaStatus.forEach(st => cards.push({
+            statusOrdenados.forEach(st => cards.push({
                 rotulo: st,
                 qtd: notebooks.filter(n => n.status === st).length,
                 cor: corStatus(st)
@@ -599,7 +655,6 @@
                     <div class="text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400 truncate" title="${esc(c.rotulo)}">${esc(c.rotulo)}</div>
                 </div>`).join('');
         }
-
 
         // ================= STATUS =================
         function carregarListaStatus() {
@@ -811,7 +866,6 @@
             document.getElementById('inputArquivoFoto').value = '';
         }
 
-        // Todo código lido vai para o campo Patrimônio
         function aplicarCodigoLido(codigo) {
             const limpo = (codigo || "").trim().toUpperCase().replace(/^(SERIAL|ASSET|SN)[-:\s]*/i, '');
             document.getElementById('patrimonio').value = limpo;
@@ -841,7 +895,6 @@
                 if (!confirm(`⚠️ ALERTA DE DUPLICIDADE: o Patrimônio já existe na base (status: ${repetido.status})!\nDeseja salvar mesmo assim?`)) { mostrarAviso('Registro não salvo: patrimônio duplicado.', 'erro'); return; }
             }
 
-            // Grava exatamente o que está selecionado no formulário
             const item = {
                 id: Date.now(),
                 serial: '-',
@@ -912,7 +965,6 @@
             const index = notebooks.findIndex(n => n.id === id);
             if (index < 0) return;
 
-            // Serial e link antigos (se existirem) são preservados pelo spread
             const atualizado = {
                 ...notebooks[index],
                 patrimonio: v('editPatrimonio').trim().toUpperCase(),
@@ -970,7 +1022,15 @@
                 if (!grupos.has(chave)) grupos.set(chave, []);
                 grupos.get(chave).push(n);
             });
-            const chaves = [...grupos.keys()].sort((a, b) => a === '' ? 1 : (b === '' ? -1 : a.localeCompare(b, 'pt-BR')));
+
+            const chaves = [...grupos.keys()].sort((a, b) => {
+                if (agrupar === 'status') {
+                    const pa = ordemPrioridadeStatus(a);
+                    const pb = ordemPrioridadeStatus(b);
+                    if (pa !== pb) return pa - pb;
+                }
+                return a === '' ? 1 : (b === '' ? -1 : a.localeCompare(b, 'pt-BR'));
+            });
 
             const rotulosMov = {
                 'Entrega': ['📤 Entrega', 'text-blue-700 dark:text-blue-300'],
@@ -1008,7 +1068,6 @@
                         ? `<span class="alerta-duplicado" title="⚠️ PATRIMÔNIO DUPLICADO">⚠️ #${esc(n.patrimonio)}</span>`
                         : `<span class="txt-cor">#${esc(n.patrimonio)}</span>`;
 
-                    // Serial antigo (se ainda existir em registros salvos) aparece pequeno
                     const serialAntigo = vazio(n.serial) ? '' : `<span class="block text-[9px] text-slate-400 font-mono">S/N ${esc(n.serial)}</span>`;
 
                     const colabHtml = vazio(n.colaborador)
@@ -1020,10 +1079,6 @@
                     const movTxt = `
                         <span class="text-[11px] font-medium ${corMov}">${esc(rotuloMov)}</span>
                         <span class="block text-[11px] text-slate-600 dark:text-slate-300">${formatarData(n.data)}</span>`;
-
-                    const motivoHtml = n.motivo
-                        ? `<span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold text-white" style="background:${corMotivo(n.motivo)}">${esc(n.motivo)}</span>`
-                        : `<span class="text-slate-300">-</span>`;
 
                     const chamadoHtml = n.chamado
                         ? (n.linkChamado
@@ -1113,7 +1168,7 @@
 
                     const colab = g(iColab, '-').toUpperCase();
                     let mov = g(iMov), data = g(iData);
-                    if (!data) { // arquivo no formato antigo (duas datas)
+                    if (!data) {
                         const ent = g(iEnt, '-');
                         if (colab !== '-' && ent !== '-') { mov = 'Entrega'; data = ent; }
                         else { mov = mov || 'Recebimento'; data = g(iRec, dataHoje()); }
@@ -1178,7 +1233,7 @@
         function normalizarRegistro(n) {
             const colab = n.colaborador || '-';
             let mov = n.movimento, data = n.data;
-            if (!mov || !data) { // migra registros antigos (duas datas) para o formato novo
+            if (!mov || !data) {
                 const ent = n.dataEntrega || n.dataSaida || '-';
                 if (colab !== '-' && ent !== '-') { mov = 'Entrega'; data = ent; }
                 else { mov = mov || 'Recebimento'; data = n.dataRecebimento || n.dataEntrada || ''; }
