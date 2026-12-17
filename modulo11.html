@@ -194,6 +194,13 @@ tr.piscando-novo td{animation:piscarNovo .6s ease-in-out 4}
 const STORAGE_KEY="vale_modulo11_sap_ovs_reconhecimento_v18_diagnostico";
 const CLIENTES_KEY=STORAGE_KEY+"_clientes";
 let cacheRegistros=[],clientes=[],linhasTempLeitorOV=[],notasTempLeitorNotas=[],ovLidaDoPrint=null,ovLidaDasNotas=null;
+let ovsAbertas=new Set(); // guarda quais OVs encerradas o usuário abriu para consultar
+
+function alternarExpandirOV(id){
+  if(ovsAbertas.has(id))ovsAbertas.delete(id);
+  else ovsAbertas.add(id);
+  renderizar();
+}
 
 const GERDAU={header:"bg-blue-700",bgLight:"bg-blue-50/50",bordaCard:"border-blue-400",texto:"text-blue-900",badge:"bg-blue-800",ovBordaPadrao:"border-blue-300 bg-blue-50/20"};
 const OUTRAS=[
@@ -247,9 +254,7 @@ const DADOS_DEFAULT=[{id:"115939257",status:"ATIVO",obs:"",
   qtdLiberadaTO:0.600,valorBRL:8746.32,precoUnitarioPorTO:14575.50},gastos:[]}];
 
 // ---------- NOTAS: ordem cronológica, comparação e destaque ----------
-// Chave de comparação da nota (ignora espaços e zeros à esquerda)
 function chaveNF(t){return String(t==null?'':t).trim().replace(/^0+/,'');}
-// Ordena as notas da OV da data mais antiga para a mais nova (desempate pelo nº da nota)
 function ordenarGastos(it){
   if(!it||!Array.isArray(it.gastos))return;
   it.gastos.sort((a,b)=>{
@@ -258,7 +263,6 @@ function ordenarGastos(it){
     return String(a.ticket||'').localeCompare(String(b.ticket||''),'pt-BR',{numeric:true});
   });
 }
-// Faz as linhas (notas) piscarem na tabela: amarelo = já existia, verde = nova
 function piscarNotas(ovId,jaExistiam,novas){
   setTimeout(()=>{
     const linhas=[...document.querySelectorAll('tr[data-ov]')].filter(r=>r.dataset.ov===String(ovId));
@@ -313,6 +317,7 @@ function salvarNaBase(item){
 function excluirOV(id){
   const it=cacheRegistros.find(o=>o.id===id);if(!it||!confirm('Excluir a OV '+it.ov.numero+' e todas as notas dela? (O cliente continua cadastrado)'))return;
   const emp=normalizarNomeEmpresa(it.ov.cliente);registrarCliente(emp);
+  ovsAbertas.delete(id);
   cacheRegistros=cacheRegistros.filter(o=>o.id!==id);gravarLocal();atualizarOpcoesEmpresas();renderizar();
 }
 function duplicarOV(id){
@@ -320,7 +325,7 @@ function duplicarOV(id){
   const n=prompt("Número da nova OV (cópia sem notas fiscais):");if(!n||!n.trim())return;
   const nv=n.trim();
   if(cacheRegistros.some(o=>o.id===nv||String(o.ov.numero).trim()===nv)){alert("Já existe uma OV com o número "+nv+".");return;}
-  const c=JSON.parse(JSON.stringify(it));c.id=nv;c.ov.numero=nv;c.gastos=[];c.manual={};
+  const c=JSON.parse(JSON.stringify(it));c.id=nv;c.ov.numero=nv;c.status='ATIVO';c.gastos=[];c.manual={};
   salvarNaBase(c);
 }
 
@@ -344,7 +349,6 @@ function novoClienteRapido(){
   if(existia){alert('Esse cliente já está cadastrado: '+nome);}
   if(confirm('Cliente "'+nome+'" pronto. Deseja criar uma OV para ele agora?'))abrirModalNovaOV(nome);
 }
-// Exclui o cliente. Se tiver OVs, avisa e apaga junto (com confirmação dupla).
 function excluirCliente(nome){
   const ovs=cacheRegistros.filter(o=>normalizarNomeEmpresa(o.ov.cliente)===nome);
   if(ovs.length){
@@ -357,8 +361,7 @@ function excluirCliente(nome){
   if($('filtroEmpresa').value===nome)$('filtroEmpresa').value='TODAS';
   gravarLocal();atualizarOpcoesEmpresas();renderizar();
 }
-function removerCliente(nome){excluirCliente(nome);} // compatibilidade
-// Renomeia o cliente em todas as OVs dele (ou junta com outro cliente já existente).
+function removerCliente(nome){excluirCliente(nome);}
 function renomearCliente(antigo,novo){
   if(novo==null)novo=prompt("Novo nome para o cliente:",antigo);
   if(novo==null)return;
@@ -449,7 +452,6 @@ function I(id,campo,val,tipo,cls,ph){
   const n=tipo==='num';
   return `<input type="${n?'number':'text'}"${n?' step="any"':''} value="${esc(val)}"${ph?` placeholder="${esc(ph)}"`:''} onchange="editarOV('${id}','${campo}',this.value,'${tipo}')" class="ii ${cls||''}">`;
 }
-// valor calculado que pode ser sobrescrito à mão (âmbar = editado; ↺ volta ao automático)
 function VM(id,campo,valor,dec,cls){
   const it=achar(id),man=!!(it&&it.manual&&it.manual[campo]!=null);
   return `<span class="inline-flex items-center gap-1"><input type="number" step="any" value="${Number(valor).toFixed(dec)}" onchange="editarValorCalc('${id}','${campo}',this.value)" class="ii ${cls} ${man?'!bg-amber-100 !border-amber-400':''}" title="${man?'Valor editado manualmente':'Calculado automaticamente (clique para editar)'}">${man?`<button type="button" onclick="editarValorCalc('${id}','${campo}','')" class="text-amber-600 font-black text-xs no-print" title="Voltar ao cálculo automático">↺</button>`:''}</span>`;
@@ -467,6 +469,9 @@ function editarOV(id,campo,valor,tipo){
   }
   const p=campo.split('.'),alvo=p.length>1?(it[p[0]]=it[p[0]]||{}):it;
   alvo[p[p.length-1]]=tipo==='num'?parseNumeroSap(valor):String(valor).trim();
+  if(campo==='status'&&valor==='ENCERRADA'){
+    ovsAbertas.delete(id); // fecha automaticamente ao marcar como ENCERRADA
+  }
   salvarNaBase(it);
 }
 function focarLinha(btn){const i=btn.closest('tr,div[data-row]').querySelector('input');if(i){i.focus();i.select&&i.select();}}
@@ -519,7 +524,6 @@ function renderizar(){
 
   const box=$('containerOVs');
   const grupos={};lista.forEach(it=>{const e=normalizarNomeEmpresa(it.ov.cliente);(grupos[e]=grupos[e]||[]).push(it);});
-  // cliente cadastrado sem OV continua aparecendo (com botão X) quando filtrado
   if(fe!=='TODAS'&&!termo&&!grupos[fe]&&listaClientes().includes(fe))grupos[fe]=[];
   if(!Object.keys(grupos).length){
     box.innerHTML=`<div class="bg-white p-12 text-center rounded-2xl border border-slate-200"><h4 class="font-bold text-slate-700">Nenhum registro encontrado</h4></div>`;return;}
@@ -529,6 +533,8 @@ function renderizar(){
     const optsCli=listaClientes().map(c=>`<option value="${esc(c)}"${c===emp?' selected':''}>${esc(c)}</option>`).join('')+'<option value="__novo__">➕ Cadastrar novo cliente…</option>';
     const cards=grupos[emp].map(it=>{
       const c=calc(it),id=it.id,ct=it.contrato||(it.contrato={numero:'',item:'',qtdTotalTO:0,valorTotalBRL:0});
+      const encerrada=it.status==='ENCERRADA';
+      const recolhida=encerrada&&!ovsAbertas.has(id);
       const lib=Number(it.ov.qtdLiberadaTO||0),pct=lib>0?Math.min(100,Math.round(c.g/lib*100)):0;
       const mats=(it.ov.itens||[]).map((m,i)=>`<div class="flex items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200 text-xs">
         <span class="text-[10px] font-bold text-slate-500 bg-white px-1 py-0.5 rounded border border-slate-200 flex items-center">Item <input value="${esc(m.itemSap)}" onchange="atualizarItemMaterial('${id}',${i},'itemSap',this.value)" class="ii w-10 text-center"></span>
@@ -548,22 +554,28 @@ function renderizar(){
         <td class="py-1 px-3 text-right"><span class="text-rose-500 font-bold">-</span><input type="number" step="0.001" value="${Number(g.pesoTO).toFixed(3)}" onchange="atualizarGastoLinha('${id}',${i},'pesoTO',this.value)" class="ii text-right font-black text-rose-600 text-xs w-24"> <span class="text-[10px] font-bold text-slate-400">TO</span></td>
         <td class="py-1 px-3 text-right font-bold text-rose-600 whitespace-nowrap">R$ <input type="number" step="0.01" value="${(g.valorBRL!=null?Number(g.valorBRL):Number(g.pesoTO||0)*c.u).toFixed(2)}" onchange="atualizarGastoLinha('${id}',${i},'valorBRL',this.value)" class="ii text-right text-rose-600 text-xs w-28 ${g.valorBRL!=null?'!bg-amber-100 !border-amber-400':''}" title="${g.valorBRL!=null?'Valor editado manualmente':'Calculado: peso × preço por TO'}"></td>
         <td class="py-1 px-3 text-center no-print"><button type="button" onclick="removerGasto('${id}',${i})" class="text-rose-400 hover:text-rose-600" title="Remover nota">✕</button></td></tr>`).join('')+`</tbody><tfoot><tr class="bg-slate-50 border-t-2 border-slate-200 font-black text-slate-700"><td colspan="4" class="py-1.5 px-3 text-right text-[10px] uppercase">Total (${it.gastos.length} nota${it.gastos.length>1?'s':''})</td><td class="py-1.5 px-3 text-right text-rose-700 whitespace-nowrap">-${fTO(it.gastos.reduce((s,x)=>s+Number(x.pesoTO||0),0))}</td><td class="py-1.5 px-3 text-right text-rose-700 whitespace-nowrap">${fR(it.gastos.reduce((s,x)=>s+(x.valorBRL!=null?Number(x.valorBRL):Number(x.pesoTO||0)*c.u),0))}</td><td class="no-print"></td></tr></tfoot></table></div>`;
-      return `<div class="bg-white rounded-2xl border-2 ${c.estouro?'border-rose-400':t.ovBordaPadrao} shadow-sm overflow-hidden${c.c?' opacity-70':''}">
-        <div class="bg-slate-100 border-b border-slate-200 px-5 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+      return `<div class="bg-white rounded-2xl border-2 ${c.estouro?'border-rose-400':(encerrada?'border-slate-300 bg-slate-50':t.ovBordaPadrao)} shadow-sm overflow-hidden${c.c?' opacity-70':(recolhida?' opacity-85':'')}">
+        <div class="${encerrada?'bg-slate-200/80':'bg-slate-100'} border-b border-slate-200 px-5 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
           <div class="flex flex-wrap items-center gap-2">
-            <span class="${t.badge} text-white font-mono font-bold text-[10px] px-2 py-0.5 rounded inline-flex items-center gap-1">OV ${I(id,'ov.numero',it.ov.numero,'text','w-24 !bg-white/90 text-slate-900 font-mono font-bold text-[10px]')}</span>
+            <span class="${encerrada?'bg-slate-600':t.badge} text-white font-mono font-bold text-[10px] px-2 py-0.5 rounded inline-flex items-center gap-1">OV ${I(id,'ov.numero',it.ov.numero,'text','w-24 !bg-white/90 text-slate-900 font-mono font-bold text-[10px]')}</span>
             <button type="button" onclick="copiarNumeroOV('${esc(it.ov.numero)}',this)" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-2 py-0.5 rounded font-mono text-[10px] font-bold no-print">📋 Copiar</button>
             <select onchange="trocarClienteOV('${id}',this)" class="text-xs font-bold border border-slate-300 rounded-lg px-1.5 py-1 bg-white text-slate-800 w-72 max-w-full" title="Cliente vinculado a esta OV">${optsCli}</select>
             <span class="text-slate-400">|</span>
             <span class="text-slate-600 flex items-center gap-1">DRS: ${I(id,'ov.pedidoDRS',it.ov.pedidoDRS,'text','font-bold w-32')}</span>
+            ${recolhida?`<span class="text-[11px] font-bold text-slate-700 bg-white border border-slate-300 px-2.5 py-0.5 rounded-lg">Gasto: ${fTO(c.g)} | Saldo: ${fTO(c.s)} | ${(it.gastos||[]).length} NF(s)</span>`:''}
           </div>
-          <div class="flex items-center gap-2 no-print">
-            <select onchange="editarOV('${id}','status',this.value)" class="text-[11px] font-bold border border-slate-300 rounded-lg px-1.5 py-1 bg-white"><option value="ATIVO"${c.c?'':' selected'}>ATIVO</option><option value="CANCELADO"${c.c?' selected':''}>CANCELADO</option></select>
+          <div class="flex flex-wrap items-center gap-2 no-print">
+            <select onchange="editarOV('${id}','status',this.value)" class="text-[11px] font-bold border border-slate-300 rounded-lg px-1.5 py-1 bg-white">
+              <option value="ATIVO"${it.status==='ATIVO'?' selected':''}>ATIVO</option>
+              <option value="ENCERRADA"${encerrada?' selected':''}>ENCERRADA</option>
+              <option value="CANCELADO"${c.c?' selected':''}>CANCELADO</option>
+            </select>
+            ${encerrada?`<button type="button" onclick="alternarExpandirOV('${id}')" class="text-[11px] font-bold px-2.5 py-1 rounded-xl bg-slate-700 hover:bg-slate-800 text-white" title="Mostrar ou esconder os detalhes desta OV">${recolhida?'▶ Abrir':'▼ Recolher'}</button>`:''}
             <button type="button" onclick="duplicarOV('${id}')" class="text-xs px-2 py-1 rounded-xl bg-slate-200 text-slate-700 hover:bg-slate-300" title="Duplicar esta OV (sem notas)">📄</button>
             <button type="button" onclick="excluirOV('${id}')" class="text-xs font-black px-2 py-1 rounded-xl bg-rose-100 text-rose-700 hover:bg-rose-200" title="Excluir esta OV">✕</button>
-            <button type="button" onclick="abrirModalLeitorOV('${id}')" class="text-xs font-bold px-3 py-1 rounded-xl bg-teal-700 hover:bg-teal-800 text-white">📷 1. Ler Tela OV (VA03)</button>
+            ${recolhida?'':`<button type="button" onclick="abrirModalLeitorOV('${id}')" class="text-xs font-bold px-3 py-1 rounded-xl bg-teal-700 hover:bg-teal-800 text-white">📷 1. Ler Tela OV (VA03)</button>`}
           </div></div>
-        <div class="p-5 space-y-4">
+        <div class="p-5 space-y-4${recolhida?' hidden':''}">
           <div class="bg-slate-50/50 p-3 rounded-2xl border border-slate-100 space-y-2">
             <div class="flex justify-between items-center text-xs"><span class="font-bold text-slate-700">📋 Materiais da OV (Soma = ${fTO(it.ov.qtdLiberadaTO)}):</span><button type="button" onclick="adicionarLinhaMaterialOV('${id}')" class="text-[11px] font-bold text-teal-700 hover:underline no-print">+ Adicionar Outra Linha de Material</button></div>
             <div class="space-y-1.5">${mats}</div></div>
@@ -607,9 +619,9 @@ function atualizarGastoLinha(id,i,campo,v){
   const it=achar(id);if(!it||!it.gastos||!it.gastos[i])return;
   const g=it.gastos[i];
   g[campo]=(campo==='pesoTO'||campo==='valorBRL')?parseNumeroSap(v):campo==='placa'?String(v).trim().toUpperCase():campo==='data'?v:String(v).trim();
-  if(campo==='pesoTO')delete g.valorBRL; // peso mudou: valor volta ao automático
-  salvarNaBase(it); // reordena por data
-  if(campo==='data'||campo==='ticket')piscarNotas(id,[],[g.ticket]); // mostra onde a nota foi parar
+  if(campo==='pesoTO')delete g.valorBRL;
+  salvarNaBase(it);
+  if(campo==='data'||campo==='ticket')piscarNotas(id,[],[g.ticket]);
 }
 function adicionarLinhaPesagemDireta(id){const it=achar(id);if(!it)return;it.gastos=it.gastos||[];const t="NF-"+Math.floor(10000+Math.random()*90000);it.gastos.push({id:Date.now(),ticket:t,placa:"RIO-0A00",pesoTO:0.3,data:hoje()});salvarNaBase(it);piscarNotas(id,[],[t]);}
 function removerGasto(id,i){const it=achar(id);if(it&&it.gastos){it.gastos.splice(i,1);salvarNaBase(it);}}
@@ -752,7 +764,6 @@ function extrairNotasFluxoSAP(txt){
     if(notas.some(n=>chaveNF(n.ticket)===chaveNF(nf)))return;
     notas.push({ticket:nf,placa:del,pesoTO:peso,valorBRL:mVal?parseNumeroSap(mVal[1]):0,data:mDt?`${mDt[3]}-${mDt[2]}-${mDt[1]}`:hoje()});
   });
-  // lista do leitor já aparece em ordem cronológica
   notas.sort((a,b)=>(a.data<b.data?-1:a.data>b.data?1:String(a.ticket).localeCompare(String(b.ticket),'pt-BR',{numeric:true})));
   return notas;
 }
@@ -765,9 +776,9 @@ function aplicarNotasNaOV(){
     if(it.gastos.some(g=>chaveNF(g.ticket)===chaveNF(n.ticket))){jaExistiam.push(n.ticket);return;}
     it.gastos.push({id:Date.now()+Math.random(),ticket:n.ticket,placa:n.placa,pesoTO:Number(n.pesoTO),data:n.data});novas.push(n.ticket);
   });
-  salvarNaBase(it);   // salva e reordena por data
+  salvarNaBase(it);
   fecharModalLeitorNotas();
-  piscarNotas(it.id,jaExistiam,novas); // amarelo = já estava lançada | verde = nova
+  piscarNotas(it.id,jaExistiam,novas);
   if(jaExistiam.length&&!novas.length)avisar(`⚠️ ${jaExistiam.length} nota(s) já estavam lançadas — nada foi duplicado (linhas piscando em amarelo).`,'bg-amber-600');
   else if(jaExistiam.length)avisar(`✓ ${novas.length} nota(s) nova(s) lançada(s) (verde). ${jaExistiam.length} já existiam e piscam em amarelo.`,'bg-emerald-700');
   else avisar(`✓ ${novas.length} nota(s) lançada(s) em ordem cronológica.`,'bg-emerald-700');
