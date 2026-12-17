@@ -107,7 +107,7 @@
 
         <div id="alertaSistema" class="hidden p-3 rounded-xl text-xs font-bold text-center transition-all"></div>
 
-        <!-- CONTADORES (por motivo) -->
+        <!-- CONTADORES (por status) -->
         <div id="contadores" class="grid grid-cols-2 md:grid-cols-6 gap-3"></div>
 
         <!-- SCANNER -->
@@ -365,7 +365,7 @@
     </div>
 
     <script>
-        const STATUS_PADRAO = ["Em estoque", "Em uso", "Danificado / Quebrado", "Em manutenção", "Baixado"];
+        const STATUS_PADRAO = ["Em estoque", "Em uso", "Entregue ao colaborador", "Danificado / Quebrado", "Em manutenção", "Baixado"];
         const TIPOS_PADRAO = ["Notebook", "Desktop", "Tablet", "Celular"];
         const MOV_PADRAO = ["Recebimento", "Entrega", "Devolução para TI"];
         const MOTIVOS_PADRAO = [
@@ -412,7 +412,14 @@
             return m ? m.cor : '#94a3b8';
         };
 
-        const CORES_STATUS_FIXAS = [[/estoque/i, '#22c55e'], [/em uso|uso/i, '#3b82f6'], [/danific|quebr/i, '#ef4444'], [/manuten/i, '#f59e0b'], [/baix/i, '#64748b']];
+        const CORES_STATUS_FIXAS = [
+            [/estoque/i, '#22c55e'],
+            [/entregue/i, '#14b8a6'],
+            [/em uso|uso/i, '#3b82f6'],
+            [/danific|quebr/i, '#ef4444'],
+            [/manuten/i, '#f59e0b'],
+            [/baix/i, '#64748b']
+        ];
         const corStatus = (nome) => {
             const f = CORES_STATUS_FIXAS.find(([re]) => re.test(nome || ''));
             if (f) return f[1];
@@ -575,7 +582,7 @@
             fecharModalNova();
         }
 
-        // ================= CONTADORES (por motivo) =================
+        // ================= CONTADORES (por status) =================
         function atualizarContadores() {
             const box = document.getElementById('contadores');
             if (!box) return;
@@ -604,9 +611,19 @@
                     localStorage.setItem('modulo9_status_v2', '1');
                     salvarListaStatus();
                 }
+                if (!localStorage.getItem('modulo9_status_v3')) {
+                    if (!listaStatus.some(s => s.toLowerCase() === "entregue ao colaborador")) {
+                        const idx = listaStatus.indexOf("Em uso");
+                        if (idx >= 0) listaStatus.splice(idx + 1, 0, "Entregue ao colaborador");
+                        else listaStatus.push("Entregue ao colaborador");
+                    }
+                    localStorage.setItem('modulo9_status_v3', '1');
+                    salvarListaStatus();
+                }
             } else {
                 listaStatus = [...STATUS_PADRAO];
                 localStorage.setItem('modulo9_status_v2', '1');
+                localStorage.setItem('modulo9_status_v3', '1');
             }
         }
 
@@ -926,7 +943,7 @@
             atualizarContadores();
             const tbody = document.getElementById('tabelaNotebooksCorpo');
             tbody.innerHTML = '';
-                        const filtroSt = v('filtroStatus');
+            const filtroSt = v('filtroStatus');
             const agrupar = v('agruparPor');
 
             const norm = (t) => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
